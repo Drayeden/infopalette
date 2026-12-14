@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>InfoPalette · 인포팔레트 — 인포그래픽 프롬프트 라이브러리</title>
+<meta name="description" content="업무와 교육에 맞는 인포그래픽 디자인을 비교하고 내 자료로 맞춤 프롬프트를 만드세요.">
+<link rel="stylesheet" href="style.css"><link rel="icon" href="logo.svg"></head>
+<body>
+<header><div class="wrap row">
+<a class="brand row" href="./"><img src="logo.svg" alt="">InfoPalette</a>
+<nav class="row"><button class="active" data-act="home">디자인 탐색</button><button data-act="purpose">목적별 찾기</button><button data-act="maker">프롬프트 제작기</button><button data-act="guide">활용 가이드</button></nav>
+<button data-act="theme" aria-label="테마 전환"></button><button data-act="vault" id="vault"></button></div></header>
+<main><section class="hero"><div class="wrap"><h1>어떤 디자인을 찾으세요?</h1>
+<p>복잡한 내용을 한눈에 전달하는<br>인포그래픽 프롬프트를 찾아보세요.</p>
+<label class="search row"><span data-icon="search"></span><input id="query" type="search" aria-label="디자인 검색" placeholder="주제, 스타일 또는 키워드 검색"><kbd>Ctrl K</kbd></label>
+</div></section>
+<section class="wrap" id="collection">
+<div class="row tools"><h2>디자인 컬렉션</h2><span id="count" aria-live="polite"></span><div class="row right">
+<button data-act="filter" id="filter"></button><select id="sort" aria-label="정렬"><option>추천순</option><option>가나다순</option><option>번호순</option></select>
+<button data-act="grid" aria-label="격자 보기" data-icon="grid"></button><button data-act="list" aria-label="목록 보기" data-icon="list"></button></div></div>
+<div id="chips" class="row"></div><div id="summary" class="row"></div>
+<div id="gallery"></div><button id="more" data-act="more">디자인 더 보기</button></section></main>
+<footer class="wrap row"><b>InfoPalette</b> v1.0 <button data-act="guide">사용법과 용어사전</button><button data-act="about">서비스 소개</button></footer>
+<div id="tray" class="row" hidden></div>
+<dialog id="panel" aria-labelledby="heading"></dialog><dialog id="zoom"></dialog>
+<div id="toast" role="status" hidden></div><input hidden type="file" accept=".json" id="upload">
+<script src="library.js"></script><script src="art.js"></script><script src="maker.js"></script><script src="app.js"></script></body></html>
