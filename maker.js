@@ -40,9 +40,11 @@
       : '\n\n구체적인 사실이나 수치가 제공되지 않았으므로 임의의 통계, 날짜, 인용문 또는 출처를 만들지 마세요.';
 
     const placement = '왼쪽에 추세선, 오른쪽에 핵심 비중을 원형 차트로 배치|위에서 아래로 좁아지는 전환 퍼널에 각 단계와 전환율 표시|두 대안을 좌우로 배치하고 같은 척도의 막대로 비교|이정표를 가로축에 놓고 단계별 작업을 연결|왼쪽에서 오른쪽으로 진행되는 연결형 프로세스|강점·약점·기회·위협을 2×2로 구분|중요도에 따라 피라미드 층을 나눔|마지막 단계가 시작점으로 돌아오는 순환 구조|시간축을 따라 사건과 시점을 배치|핵심 지표와 변화량을 대시보드로 구성|핵심어에서 세부 항목으로 가지를 확장|중앙 조직과 협업 부서의 연결 관계를 표현|장면을 읽는 순서대로 구분한 스토리보드|핵심 개념을 한 장에 하나씩 담은 학습 카드|등각 투영으로 각 시스템 계층 표현|영향도와 발생 가능성을 두 축으로 위험 표시|목표와 실행 요소를 전략 캔버스에 배치|동일한 기준선과 단위를 사용한 막대그래프|겹치는 원에 공통점과 차이점 구분|항목마다 확인란이 있는 점검 목록|산 정상까지 이어지는 경로에 목표 표시|전통 병풍 네 폭에 내용을 나누어 표현|도트 그래픽으로 단계별 경로 표시|수채화 질감과 방사형 가지로 구성'.split('|')[item.layout];
+    const expression = window.basic(item).split('스타일에 ')[1]?.split(' 중심의 배색')[0]?.split('. ');
+    const visual = expression?.length >= 3 ? expression[0] + '. ' + expression[2] : '초록빛 풍경과 정밀한 자연 일러스트';
     const common = `다음 조건으로 완성도 높은 인포그래픽을 제작해 주세요.\n\n` +
       `[주제] ${v.subject}\n[대상] ${v.audience}\n[목적] ${v.purpose}\n` +
-      `[배치] ${placement}. 원본에 없는 지표는 생략하세요.\n[정보 구조] ${v.structure}\n[디자인] ${v.title} · ${v.style} · ${v.category}\n` +
+      `[표현] ${visual}\n[배치] ${placement}. 원본에 없는 지표는 생략하세요.\n[정보 구조] ${v.structure}\n[디자인] ${v.title} · ${v.style} · ${v.category}\n` +
       `[화면] ${v.ratio}\n[색상] ${v.colors}\n[표기 언어] ${v.language}\n\n` +
       `정보의 위계를 제목, 핵심 메시지, 세부 내용 순으로 명확히 구분하세요. ` +
       `텍스트는 화면에서 읽을 수 있는 크기로 쓰고, 글자 잘림·겹침·오탈자·지시문 노출을 방지하세요. ` +
@@ -62,7 +64,7 @@
   }
 
   window.basic = function (item) {
-    return buildPrompt(item);
+    return window.examplePrompts[item.id-1];
   };
 
   function option(value, label) {
@@ -97,8 +99,8 @@
         <button class="primary maker-generate" type="submit">프롬프트 새로 만들기</button>
       </form>
 
-      <div class="maker-result-head"><h3>완성된 프롬프트</h3><span id="maker-count" aria-live="polite"></span></div>
-      <textarea id="result" class="maker-result" rows="16" spellcheck="false">${esc(prompt)}</textarea>
+      <div class="maker-result-head"><h3>프롬프트 편집</h3><span id="maker-count" aria-live="polite"></span></div>
+      <button type="button" id="restore-example">기본 프롬프트 불러오기</button><textarea aria-label="편집할 프롬프트" id="result" class="maker-result" rows="16" spellcheck="false">${esc(prompt)}</textarea>
       <label>저장 폴더<input id="mk-folder" value="맞춤 프롬프트"></label><div class="maker-actions">
         <button type="button" class="primary" data-maker-action="copy">전체 복사</button>
         <button type="button" data-maker-action="save">보관함 저장</button>
@@ -119,6 +121,11 @@
     const updateCount = () => { if (count) count.textContent = `${result.value.length.toLocaleString('ko-KR')}자`; };
     const tell = (message) => { if (status) status.textContent = message; };
     updateCount();
+    document.getElementById('restore-example').onclick = () => {
+      result.value=window.basic(item);
+      updateCount();
+      tell('기본 프롬프트를 불러왔습니다.');
+    };
     result.addEventListener('input', updateCount);
     form.addEventListener('submit', (event) => {
       event.preventDefault();

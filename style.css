@@ -11,3 +11,17 @@ dialog{color:var(--ink);background:var(--bg);border:none;border-radius:20px;widt
 @media(max-width:370px){nav button{font-size:12px}.brand{font-size:19px}.hero h1{font-size:23px}#vault b{display:none}.right button{padding:8px}}
 
 @media(max-width:650px){.hero{background-position:right 0 top 4px}.check{opacity:1}} .bigart svg,.preview svg{overflow:hidden}.maker label{min-width:0}.hero h1{word-spacing:.06em}
+
+.example,.pending{display:block;width:100%;height:auto;object-fit:contain}
+.preview .example,.pending{aspect-ratio:16/9}
+.pending{display:grid;place-items:center;background:var(--soft);color:var(--muted)}
+.source{border-top:1px solid var(--line);margin-top:20px}
+.source p{white-space:pre-line;line-height:1.75;overflow-wrap:anywhere;color:var(--ink)}
+.source a{padding:9px;font-weight:650}
+#examples-info:not(:empty){margin:0 0 14px;color:var(--muted)}
+#zoom{width:min(96vw,160vh)}
+#zoom .example{max-height:90dvh;background:#111}
+#restore-example{margin:6px 0 12px}
+@media(max-width:650px){.detail .source p{font-size:15px}.caption .title{white-space:normal;overflow-wrap:anywhere}}
+
+@media(max-width:650px){#gallery:not(.list) .check,.cards .check{position:static;display:inline-flex;vertical-align:middle;margin-top:4px}#gallery:not(.list) .meta,.cards .meta{display:inline;line-height:1.65;margin-right:5px}.caption .title{align-self:start}}

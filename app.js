@@ -17,13 +17,24 @@ window.copyText=async text=>{try{await navigator.clipboard.writeText(text)}catch
 if(text!==location.href){db.copies=[text,...db.copies.filter(v=>v!==text)].slice(0,30);persist()}toast('복사했습니다');return true};
 window.savePrompt=(x,text,f)=>{db.saved.unshift({id:x.id,text,folder:(f||'').trim()||'기본'});persist();toast('보관함에 저장했습니다')};
 function heart(x){return btn('fav',icon('heart'),x.id,'fav clear'+(db.fav.includes(x.id)?' on':''),db.fav.includes(x.id)?'즐겨찾기 해제':'즐겨찾기 추가')}
-function card(x){return `<article>${btn('detail',art(x),x.id,'preview',x.title+' 자세히 보기')}<div class="caption row">${btn('detail',x.title,x.id,'title clear',x.title)}${heart(x)}${btn('copy',icon('copy')+'복사',x.id,'','프롬프트 복사')}</div><div class="meta">${x.style} · ${layouts[x.layout]}</div>${btn('pick',icon(compare.includes(x.id)?'tick':'compare'),x.id,'check'+(compare.includes(x.id)?' selected':''),'비교 선택')}</article>`}
+function medium(x){
+  if(x.id===1)return '생태 지도 일러스트';
+  return basic(x).split(' 스타일에 ')[1]?.split('의 표현을 접목한다.')[0] || x.style;
+}
+function card(x){return `<article>${btn('detail',art(x,true),x.id,'preview',x.title+' 자세히 보기')}<div class="caption row">${btn('detail',x.title,x.id,'title clear',x.title)}${heart(x)}${btn('copy',icon('copy')+'복사',x.id,'','프롬프트 복사')}</div><div class="meta">${esc(medium(x))} · ${layouts[x.layout]}</div>${btn('pick',icon(compare.includes(x.id)?'tick':'compare'),x.id,'check'+(compare.includes(x.id)?' selected':''),'비교 선택')}</article>`}
 function render(reset=true){
 if(reset)limit=24;
 let q=$('query').value.trim().toLowerCase().split(/\s+/);
-items=all.filter(x=>(!cat||cat===x.category)&&(!purpose||purpose===x.purpose)&&(!style||style===x.style)&&q.every(k=>[x.title,x.english,x.purpose,x.category,x.style,...x.labels,layouts[x.layout],x.id].join(' ').toLowerCase().includes(k)));
+items=all.filter(x=>(!$('generatedOnly')?.checked||exampleImages[x.id])&&(!cat||cat===x.category)&&(!purpose||purpose===x.purpose)&&(!style||style===x.style)&&q.every(k=>[x.title,x.english,x.purpose,x.category,x.style,medium(x),...x.labels,layouts[x.layout],x.id].join(' ').toLowerCase().includes(k)));
 if($('sort').selectedIndex===1)items.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
-if(!$('sort').selectedIndex){let seen=new Map();items=items.map(x=>{let n=seen.get(x.layout)||0;seen.set(x.layout,n+1);return [n,x]}).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}
+if(!$('sort').selectedIndex){
+  const layoutCounts=new Map();
+  items=items.map(x=>{
+    const n=layoutCounts.get(x.layout)||0;
+    layoutCounts.set(x.layout,n+1);
+    return [n,x];
+  }).sort(([a,x],[b,y])=>a-b || (x.id<=4||y.id<=4?x.id-y.id:(x.id*137%361)-(y.id*137%361))).map(v=>v[1]);
+}
 $('count').textContent=items.length+'개 디자인';
 $('gallery').classList.toggle('list',list);
 $('gallery').innerHTML=items.slice(0,limit).map(card).join('')||'<div class="empty">조건에 맞는 디자인이 없습니다.'+btn('reset','전체 보기')+'</div>';
@@ -39,7 +50,7 @@ panel.onclose=()=>{if(!panel.open){current=0;url();document.body.append($('toast
 const cards=arr=>'<div class="cards">'+arr.map(card).join('')+'</div>';
 function detail(x,initial=''){
 current=x.id;url(x.id);db.recent=[x.id,...db.recent.filter(i=>i!==x.id)];persist();
-show(x.title,`<div class="detail"><div><div class="bigart">${art(x)}</div><div class="actions row">${btn('zoom','확대')}${heart(x)}${btn('share','링크 복사')}${btn('prev','이전')}${btn('next','다음')}</div><small>예시 도해의 수치는 설명용 가상 데이터입니다.</small><h3>${x.style} · ${layouts[x.layout]}</h3><p>${x.tip} ${x.caution}</p><b>${x.english}</b></div><div>${maker(x,initial)}</div></div><h3>함께 보면 좋은 디자인</h3>${cards(all.filter(y=>y.category===x.category&&y.id!==x.id).slice(0,4))}`);bindMaker(x)}
+show(x.title,`<div class="detail"><div><div class="bigart">${art(x)}</div><div class="actions row">${btn('zoom','확대')}${heart(x)}${btn('share','링크 복사')}${btn('prev','이전')}${btn('next','다음')}</div><small>${exampleImages[x.id]?"AI 생성 예시입니다. 글자와 수치는 실제 사용 전에 확인하세요.":"아직 실제 생성 이미지가 없습니다."}</small><h3>${esc(medium(x))} · ${layouts[x.layout]}</h3><p>${x.tip} ${x.caution}</p><b>${x.english}</b><section class="source"><h3>${exampleImages[x.id]?'이미지 생성에 사용한 프롬프트':'기본 프롬프트'}</h3><p>${esc(basic(x))}</p><div class="actions row">${btn('copy',icon('copy')+'프롬프트 복사',x.id,'primary')}${exampleImages[x.id]?'<a download="InfoPalette-'+x.id+'.webp" href="'+imagePath(x)+'">예시 저장</a>':''}</div></section></div><div>${maker(x,initial)}</div></div><h3>함께 보면 좋은 디자인</h3>${cards(all.filter(y=>y.category===x.category&&y.id!==x.id).slice(0,4))}`);bindMaker(x)}
 function select(id,label,choices,v){return '<label>'+label+'<select id="'+id+'"><option value="">전체</option>'+choices.map(c=>'<option '+(c===v?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label>'}
 function vault(tab=0){
 let fs=[...new Set(db.saved.map(x=>x.folder))];
@@ -55,7 +66,7 @@ let b=e.target.closest('[data-act]');if(!b)return;
 let {act,id}=b.dataset,x=by(id),[tab,i]=id?.split('-').map(Number)||[];
 switch(act){
 case 'theme':db.dark=!db.dark;persist();break;
-case 'home':case 'reset':cat=style=purpose=$('query').value='';go();break;
+case 'home':case 'reset':cat=style=purpose=$('query').value='';if($('generatedOnly'))$('generatedOnly').checked=false;go();break;
 case 'purpose':show('무엇을 전달하고 싶으세요?','<div class="options">'+purposes.map((p,i)=>btn('use',p,i)).join('')+'</div>');break;
 case 'use':purpose=purposes[+id];cat=style=$('query').value='';panel.close();go();break;
 case 'filter':show('상세 필터','<div class="options">'+select('fc','카테고리',cats,cat)+select('fp','목적',purposes,purpose)+select('fs','스타일',styles,style)+'</div><div class="actions row">'+btn('apply','결과 보기','','primary')+'</div>');break;
@@ -66,7 +77,7 @@ case 'more':limit+=24;render(false);break;
 case 'detail':detail(x);break;
 case 'maker':if(items.length)detail(items[0]);else toast('검색 조건을 변경하세요');break;
 case 'guide':show('활용 가이드와 용어사전',guide());break;
-case 'about':show('InfoPalette · 인포팔레트','<p>교육과 업무를 위한 한국어 프롬프트 라이브러리입니다. 24개 도해 구조를 바탕으로 360가지 주제와 표현 방식을 구성했습니다. 디자인을 선택하고 자료를 입력한 뒤 프롬프트를 복사해 외부 AI에 붙여넣으세요.</p><p>미리보기는 구성 예시이며 수치는 가상입니다. AI 결과는 모델에 따라 다릅니다. 원본 자료는 서버로 보내지 않습니다. 저장 및 복사 기록은 브라우저에 남으므로 민감한 자료는 제외하세요.</p><a href="https://furoku.github.io/bananaX/projects/infographic-evaluation/ko/">탐색 방식 참고 · BananaX</a>');break;
+case 'about':show('InfoPalette · 인포팔레트','<p>교육과 업무를 위한 한국어 프롬프트 라이브러리입니다. 360개 프롬프트를 주제와 표현 방식에 따라 탐색할 수 있습니다. AI 예시마다 실제 생성에 사용한 프롬프트를 제공합니다. 디자인을 선택하고 자료를 입력한 뒤 프롬프트를 복사해 외부 AI에 붙여넣으세요.</p><p>미리보기는 구성 예시이며 수치는 가상입니다. AI 결과는 모델에 따라 다릅니다. 원본 자료는 서버로 보내지 않습니다. 저장 및 복사 기록은 브라우저에 남으므로 민감한 자료는 제외하세요.</p><a href="https://furoku.github.io/bananaX/projects/infographic-evaluation/ko/">탐색 방식 참고 · BananaX</a>');break;
 case 'zoom':$('zoom').innerHTML='<div class="bigart">'+art(by(current))+'</div>'+btn('unzoom',icon('close'),'','','닫기');$('zoom').showModal();break;
 case 'unzoom':$('zoom').close();break;
 case 'prev':case 'next':{let arr=items.includes(by(current))?items:all;detail(arr[(arr.indexOf(by(current))+(act==='prev'?-1:1)+arr.length)%arr.length]);break}
@@ -92,5 +103,8 @@ for(let r of a.saved)if(!db.saved.some(s=>s.id===r.id&&s.text===r.text&&s.folder
 $('query').oninput=()=>render();$('sort').onchange=()=>render();
 document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!panel.open){e.preventDefault();$('query').focus()}};
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));$('filter').innerHTML=icon('filter')+'필터';
+const generated=Object.keys(exampleImages).length;
+$('examples-info').innerHTML=generated===all.length?'':`<label><input id="generatedOnly" type="checkbox"> AI 생성 예시만 보기 (${generated}개)</label>`;
+if($('generatedOnly'))$('generatedOnly').onchange=()=>render();
 header();render();let start=by(new URLSearchParams(location.search).get('id'));if(start)detail(start);
 })();
